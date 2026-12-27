@@ -1,1 +1,40 @@
+name: Build Python EXE
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    env:
+      REPO_URL: "COLE_AQUI_O_LINK_DO_REPOSITORIO"
+
+    steps:
+      - name: Clonar projeto
+        shell: pwsh
+        run: git clone --depth 1 $env:REPO_URL projeto
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        working-directory: projeto
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Criar executável
+        working-directory: projeto
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --name MeuPrograma --collect-all glfw --collect-all OpenGL --collect-all imgui --collect-all pynput main.py
+
+      - name: Disponibilizar executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: Executavel-Windows
+          path: projeto/dist/MeuPrograma.exe
+          if-no-files-found: error
